@@ -13,7 +13,7 @@ class GameManager
         IRenderer renderer = new RaylibRenderer();
         var scene = new Scene(gravityY: 9.81f);
 
-
+        
 
         while(!WindowShouldClose())
         {

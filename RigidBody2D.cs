@@ -1,11 +1,19 @@
+using System.Drawing;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using nkast.Aether.Physics2D.Dynamics;
+using nkast.Aether.Physics2D.Dynamics.Contacts;
 using PhysicsVector2 = nkast.Aether.Physics2D.Common.Vector2;
 
 class RigidBody2D : Component
 {
+    private readonly Dictionary<RigidBody2D, int> _solidContacts = new();
+    private readonly Dictionary<RigidBody2D, int> _triggerContacts = new();
+    
     public Body? Body {get; private set;}
+    public bool IsSensor {get; set;} = false;
+
     private float PolygonSkin = 0.01f;
 
     public BodyType BodyType
@@ -36,6 +44,10 @@ class RigidBody2D : Component
         float rotation = transform?.Rotation ?? 0f;
 
         Body = world.CreateBody(position, rotation, BodyType.Dynamic);
+
+        Body.Tag = this;
+        Body.OnCollision += HandleCollision;
+        Body.OnSeparation += HandleSeparation;
     }
 
     public void SetBox(float widthMeters, float heightMeters)
@@ -101,9 +113,15 @@ class RigidBody2D : Component
     {
         if (Body != null)
         {
+            Body.OnCollision -= HandleCollision;
+            Body.OnSeparation -= HandleSeparation;
+            Body.Tag = null;
             Owner.Scene?.PhysicsWorld.Remove(Body);
             Body = null;
         }
+
+        _solidContacts.Clear();
+        _triggerContacts.Clear();
     }
 
     public void ApplyMaterial()
@@ -113,6 +131,59 @@ class RigidBody2D : Component
         {
             fixture.Friction = Friction;
             fixture.Restitution = Restitution;
+            fixture.IsSensor = IsSensor;
+        }
+    }
+
+    private bool HandleCollision(Fixture sender, Fixture other, Contact contact)
+    {
+        if (other.Body.Tag is not RigidBody2D otherRb || otherRb == this)
+            return true;
+        
+        bool isTrigger = sender.IsSensor || other.IsSensor;
+        var map = isTrigger ? _triggerContacts : _solidContacts;
+
+        map.TryGetValue(otherRb, out int count);
+        map[otherRb] = count + 1;
+
+        if (count == 0)
+        {
+            contact.GetWorldManifold(out var rawNormal, out var points);
+            var n = sender == contact.FixtureA ? -rawNormal : rawNormal;
+
+            var info = new Collision2D (
+                otherRb.Owner,
+                otherRb,
+                new Vector2(n.X, n.Y),
+                new Vector2(points[0].X, points[0].Y)
+            );
+
+            Owner.Scene?.EnqueueCollision(this, info, isTrigger, isEnter: true);
+        }
+
+        return true;
+    }
+
+    private void HandleSeparation(Fixture sender, Fixture other, Contact contact)
+    {
+        if (other.Body.Tag is not RigidBody2D otherRb || otherRb == this)
+            return;
+        
+        bool isTrigger = sender.IsSensor || other.IsSensor;
+        var map = isTrigger ? _triggerContacts : _solidContacts;
+
+        if (!map.TryGetValue(otherRb, out int count))
+            return;
+        
+        if (count <= 1)
+        {
+            map.Remove(otherRb);
+            var info = new Collision2D(otherRb.Owner, otherRb, Vector2.Zero, Vector2.Zero);
+            Owner.Scene?.EnqueueCollision(this, info, isTrigger, isEnter: false);
+        }
+        else
+        {
+            map[otherRb] = count - 1;
         }
     }
 }

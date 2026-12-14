@@ -1,17 +1,17 @@
 class GameObject
 {
     public string Name {get; set;}
+    public Transform Transform {get; internal set;} = null!;
     public bool isActive {get; set;} = true;
     public bool IsDestroyed {get; private set;}
     public Scene? Scene {get; internal set;}
-    public string Tag {get; set;}
 
     public bool IsActiveHierarchy
     {
         get
         {
             if (!isActive || IsDestroyed) return false;
-            var parentTransform = GetComponent<Transform>().Parent;
+            var parentTransform = GetComponent<Transform>()?.Parent;
             return parentTransform == null || parentTransform.Owner.IsActiveHierarchy;
         }
     }
@@ -19,8 +19,9 @@ class GameObject
     private readonly List<Component> _components = new ();
     private readonly List<Component> _pendingStart = new ();
 
-    public GameObject(string name = "GameObject")
+    public GameObject(Scene scene, string name = "GameObject")
     {
+        Scene = scene;
         Name = name;
     }
 
