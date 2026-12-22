@@ -1,7 +1,11 @@
-﻿using System.ComponentModel;
+﻿using Engine.Physics;
+using Engine.Rendering;
 using System.Numerics;
 using nkast.Aether.Physics2D.Dynamics;
 using PhysicsVector2 = nkast.Aether.Physics2D.Common.Vector2;
+using Engine.Input;
+
+namespace Engine.Core;
 
 class Scene
 {
@@ -23,8 +27,11 @@ class Scene
 
     public World PhysicsWorld {get;}
 
-    public Scene(float gravityY = 9.81f)
+    public IInput Input {get;}
+
+    public Scene(IInput input, float gravityY = 9.81f)
     {
+        Input = input;
         PhysicsWorld = new World(new PhysicsVector2(0f, gravityY));
     }
 
@@ -60,6 +67,62 @@ class Scene
         StepPhysics(deltaTime);
 
         _gameObjects.RemoveAll(gameObject => gameObject.IsDestroyed);
+    }
+
+    public bool Raycast (
+        Vector2 start,
+        Vector2 end,
+        out RaycastHit2D hit,
+        RigidBody2D? ignoreBody = null,
+        bool ignoreTriggers = true
+    )
+    {
+        if (Vector2.DistanceSquared(start, end) < 1e-8f)
+        {
+            hit = default;
+            return false;
+        }
+
+        RaycastHit2D? closest = null;
+        float closestFraction = float.MaxValue;
+
+        var p1 = new PhysicsVector2(start.X, start.Y);
+        var p2 = new PhysicsVector2(end.X, end.Y);
+
+        PhysicsWorld.RayCast((fixture, point, normal, fraction) =>
+        {
+            if (ignoreTriggers && fixture.IsSensor)
+                return -1f;
+            
+            if (fixture.Body.Tag is not RigidBody2D rb)
+                return -1f;
+            
+            if (rb == ignoreBody || rb.Owner.IsDestroyed || !rb.Owner.IsActiveHierarchy)
+                return -1f;
+            
+            if (fraction < closestFraction)
+            {
+                closestFraction = fraction;
+                closest = new RaycastHit2D(
+                    rb.Owner,
+                    rb,
+                    new Vector2(point.X, point.Y),
+                    new Vector2(normal.X, normal.Y),
+                    fraction
+                );
+            }
+
+            return fraction;
+        }, p1, p2);
+
+        if (closest.HasValue)
+        {
+            hit = closest.Value;
+            return true;
+        }
+
+        hit = default;
+        return false;
     }
 
     public void Render(IRenderer renderer)
@@ -118,7 +181,7 @@ class Scene
             for (int i = 0; i < _gameObjects.Count; i++)
             {
                 var rb = _gameObjects[i].GetComponent<RigidBody2D>();
-                if (rb != null && rb.BodyType != BodyType.Static)
+                if (rb != null && rb.BodyType == BodyType.Dynamic)
                     rb.SyncToTransform();
             }
 

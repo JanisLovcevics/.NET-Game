@@ -1,4 +1,0 @@
-class PlayerController : Component
-{
-    
-}

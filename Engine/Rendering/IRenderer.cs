@@ -1,6 +1,8 @@
 using System.Numerics;
 using Raylib_cs;
 
+namespace Engine.Rendering;
+
 interface IRenderer
 {
     void BeginFrame();

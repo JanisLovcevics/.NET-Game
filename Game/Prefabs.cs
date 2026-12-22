@@ -1,6 +1,12 @@
+using Engine.Core;
+using Engine.Physics;
+using Engine.Rendering;
 using System.Numerics;
 using nkast.Aether.Physics2D.Dynamics;
 using Raylib_cs;
+using Game.Components;
+
+namespace Game;
 
 static class Prefabs
 {
@@ -36,8 +42,7 @@ static class Prefabs
         Scene scene,
         string name,
         Vector2 position,
-        float radiusMeters,
-        float totalHeightMeters,
+        Vector2 size,
         Color color,
         BodyType bodyType = BodyType.Dynamic,
         bool fixedRotation = true
@@ -48,15 +53,24 @@ static class Prefabs
         player.AddComponent<RigidBody2D>(rb =>
         {
             rb.BodyType = bodyType;
-            rb.SetCapsule(radiusMeters, totalHeightMeters);
+            rb.Friction = 0f;
+            rb.SetBox(size.X, size.Y);
             rb.FixedRotation = fixedRotation;
+            rb.Mass = 1f;
         });
 
-        player.AddComponent(new CapsuleRenderer
+        player.AddComponent(new BoxRenderer
         {
-            Radius = radiusMeters,
-            TotalHeight = totalHeightMeters,
+            Width = size.X,
+            Height = size.Y,
             Color = color
+        });
+
+        player.AddComponent(new PlayerController
+        {
+            HalfWidth = size.X * 0.5f,
+            HalfHeight = size.Y * 0.5f,
+            EdgeInset = 0.04f
         });
 
         return player;

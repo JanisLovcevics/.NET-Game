@@ -1,4 +1,7 @@
+using Engine.Core;
 using System.Numerics;
+
+namespace Engine.Physics;
 
 readonly struct Collision2D
 {

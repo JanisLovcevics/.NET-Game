@@ -2,6 +2,8 @@ using System.Numerics;
 using Raylib_cs;
 using static Raylib_cs.Raylib;
 
+namespace Engine.Rendering;
+
 class RaylibRenderer : IRenderer
 {
     private const float PixelsPerMeter = 64f;

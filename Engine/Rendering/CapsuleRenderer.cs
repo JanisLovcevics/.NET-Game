@@ -1,4 +1,7 @@
+using Engine.Core;
 using Raylib_cs;
+
+namespace Engine.Rendering;
 
 class CapsuleRenderer : Component
 {
@@ -8,7 +11,7 @@ class CapsuleRenderer : Component
 
     public override void Render(IRenderer renderer)
     {
-        var transform = Owner.GetComponent<Transform>();
+        var transform = Owner.Transform;
         if (transform == null) return;
 
         renderer.DrawCapsule(

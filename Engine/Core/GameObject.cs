@@ -1,8 +1,13 @@
+using Engine.Rendering;
+using Engine.Physics;
+
+namespace Engine.Core;
+
 class GameObject
 {
     public string Name {get; set;}
     public Transform Transform {get; internal set;} = null!;
-    public bool isActive {get; set;} = true;
+    public bool IsActive {get; set;} = true;
     public bool IsDestroyed {get; private set;}
     public Scene? Scene {get; internal set;}
 
@@ -10,7 +15,7 @@ class GameObject
     {
         get
         {
-            if (!isActive || IsDestroyed) return false;
+            if (!IsActive || IsDestroyed) return false;
             var parentTransform = GetComponent<Transform>()?.Parent;
             return parentTransform == null || parentTransform.Owner.IsActiveHierarchy;
         }
@@ -111,24 +116,28 @@ class GameObject
     {
         if (!IsActiveHierarchy) return;
         for (int i = 0; i < _components.Count; i++)
-            _components[i].OnCollisionEnter(collision);
+            if(_components[i].IsEnabled)
+                _components[i].OnCollisionEnter(collision);
     }
     internal void NotifyCollisionExit(Collision2D collision)
     {
         if (!IsActiveHierarchy) return;
         for (int i = 0; i < _components.Count; i++)
-            _components[i].OnCollisionExit(collision);
+            if(_components[i].IsEnabled)
+                _components[i].OnCollisionExit(collision);
     }
     internal void NotifyTriggerEnter(Collision2D collision)
     {
         if (!IsActiveHierarchy) return;
         for (int i = 0; i < _components.Count; i++)
-            _components[i].OnTriggerEnter(collision);
+            if(_components[i].IsEnabled)
+                _components[i].OnTriggerEnter(collision);
     }
     internal void NotifyTriggerExit(Collision2D collision)
     {
         if (!IsActiveHierarchy) return;
         for (int i = 0; i < _components.Count; i++)
-            _components[i].OnTriggerExit(collision);
+            if(_components[i].IsEnabled)
+                _components[i].OnTriggerExit(collision);
     }
 }

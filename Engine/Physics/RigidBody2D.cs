@@ -1,7 +1,10 @@
+using Engine.Core;
 using System.Numerics;
 using nkast.Aether.Physics2D.Dynamics;
 using nkast.Aether.Physics2D.Dynamics.Contacts;
 using PhysicsVector2 = nkast.Aether.Physics2D.Common.Vector2;
+
+namespace Engine.Physics;
 
 class RigidBody2D : Component
 {
@@ -11,12 +14,20 @@ class RigidBody2D : Component
     public Body? Body {get; private set;}
     public bool IsSensor {get; set;} = false;
 
-    private float PolygonSkin = 0.01f;
+    private const float PolygonSkin = 0.01f;
 
     public BodyType BodyType
     {
         get => Body?.BodyType ?? BodyType.Dynamic;
-        set {if (Body != null) Body.BodyType = value;}
+        set
+        {
+            if (Body == null) return;
+
+            if (value == BodyType.Dynamic && Owner.GetComponent<Transform>()?.Parent != null)
+                throw new InvalidOperationException($"Child object {Owner.Name} cannot have Dynamic RigidBody2D. Use Kinematic.");
+            
+            Body.BodyType = value;
+        }
     }
 
     public bool FixedRotation
@@ -25,9 +36,30 @@ class RigidBody2D : Component
         set {if (Body != null) Body.FixedRotation = value;}
     }
 
+    public float Mass
+    {
+        get => Body?.Mass ?? 0f;
+        set
+        {
+            if (Body == null || Body.BodyType != BodyType.Dynamic || value <= 0) return;
+            Body.Mass = value;
+        }
+    }
+
     public float Density {get; set;} = 1f;
     public float Friction {get; set;} = 0.4f;
     public float Restitution {get; set;} = 0f;
+
+    public Vector2 Velocity
+    {
+        get => Body != null ? new Vector2(Body.LinearVelocity.X, Body.LinearVelocity.Y) : Vector2.Zero;
+        set { if (Body != null) Body.LinearVelocity = new PhysicsVector2(value.X, value.Y);}
+    }
+
+    public void ApplyLinearImpulse(Vector2 impulse)
+    {
+        Body?.ApplyLinearImpulse(new PhysicsVector2(impulse.X, impulse.Y));
+    }
 
     public override void OnAttach()
     {
@@ -40,7 +72,8 @@ class RigidBody2D : Component
             : PhysicsVector2.Zero;
         float rotation = transform?.Rotation ?? 0f;
 
-        Body = world.CreateBody(position, rotation, BodyType.Dynamic);
+        var initialType = transform?.Parent != null ? BodyType.Kinematic : BodyType.Dynamic;
+        Body = world.CreateBody(position, rotation, initialType);
 
         Body.Tag = this;
         Body.OnCollision += HandleCollision;
@@ -59,7 +92,7 @@ class RigidBody2D : Component
         ApplyMaterial();
     }
 
-    public void SetCirlce(float radiusMeters)
+    public void SetCircle(float radiusMeters)
     {
         if (Body == null) return;
         SyncFromTransform();

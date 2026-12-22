@@ -1,3 +1,8 @@
+using Engine.Rendering;
+using Engine.Physics;
+
+namespace Engine.Core;
+
 class Component
 {
     public GameObject Owner {get; internal set;} = null!;

@@ -1,7 +1,8 @@
-using System.ComponentModel.DataAnnotations;
+using Engine.Physics;
 using System.Numerics;
-using System.Reflection.Metadata;
-using System.Security.Cryptography.X509Certificates;
+using nkast.Aether.Physics2D.Dynamics;
+
+namespace Engine.Core;
 
 class Transform : Component
 {
@@ -20,7 +21,7 @@ class Transform : Component
         {
             if (Parent == null) return LocalPosition;
 
-            Vector2 scaled = LocalScale * Parent.Scale;
+            Vector2 scaled = LocalPosition * Parent.Scale;
             return Parent.Position + RotateVector(scaled, Parent.Rotation);
         }
         set
@@ -60,15 +61,15 @@ class Transform : Component
 
             Vector2 pScale = Parent.Scale;
             LocalScale = new Vector2(
-                pScale.X == 0f ? value.X / pScale.X : 0f,
-                pScale.Y == 0f ? value.Y / pScale.Y : 0f
+                pScale.X != 0f ? value.X / pScale.X : 0f,
+                pScale.Y != 0f ? value.Y / pScale.Y : 0f
             );
         }
     }
 
     public void SetParent(Transform? newParent, bool worldPositionStays = false)
     {
-        if (Parent == newParent || Parent == this) return;
+        if (Parent == newParent || newParent == this || Owner.GetComponent<RigidBody2D>()?.BodyType == BodyType.Dynamic) return;
 
         for (var p = newParent; p != null; p = p.Parent)
         {

@@ -1,3 +1,7 @@
+using Engine.Core;
+
+namespace Game.Components;
+
 class Health : Component
 {
     public int MaxHp {get;}

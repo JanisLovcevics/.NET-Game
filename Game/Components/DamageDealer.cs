@@ -1,6 +1,11 @@
+using Engine.Core;
+using Engine.Physics;
+
+namespace Game.Components;
+
 class DamageDealer : Component
 {
-    int Damage { get; set; } = 10;
+    public int Damage { get; set; } = 10;
     public bool DestroyOnHit {get; set;} = false;
 
     public override void OnTriggerEnter(Collision2D trigger) => TryDealDamage(trigger.Other);
