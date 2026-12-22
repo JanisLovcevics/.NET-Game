@@ -1,7 +1,4 @@
-using System.Drawing;
 using System.Numerics;
-using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 using nkast.Aether.Physics2D.Dynamics;
 using nkast.Aether.Physics2D.Dynamics.Contacts;
 using PhysicsVector2 = nkast.Aether.Physics2D.Common.Vector2;

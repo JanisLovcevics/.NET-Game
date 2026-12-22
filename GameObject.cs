@@ -25,12 +25,21 @@ class GameObject
         Name = name;
     }
 
-    public T AddComponent<T>() where T : Component, new()
+    public T AddComponent<T>(T component) where T : Component
     {
-        var component = new T {Owner = this};
+        component.Owner = this;
         _components.Add(component);
         _pendingStart.Add(component);
         component.OnAttach();
+        return component;
+    }
+
+    public T AddComponent<T>() where T : Component, new() => AddComponent(new T());
+    
+    public T AddComponent<T>(Action<T> configure) where T : Component, new()
+    {
+        var component = AddComponent(new T());
+        configure(component);
         return component;
     }
 

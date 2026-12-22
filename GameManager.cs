@@ -7,13 +7,14 @@ class GameManager
 {
     static void Main()
     {
-        InitWindow(800, 600, "Game");
+        InitWindow(1200, 800, "Game");
         SetTargetFPS(60);
 
         IRenderer renderer = new RaylibRenderer();
         var scene = new Scene(gravityY: 9.81f);
 
-        
+        var floor = Prefabs.CreateBox(scene, "FLoor", new(6.25f, 8.5f), new(4f, 1f), Color.DarkBrown);
+        var player = Prefabs.CreatePlayer(scene, "Player", new(6.25f, 5f), 0.4f, 2f, Color.Beige);
 
         while(!WindowShouldClose())
         {

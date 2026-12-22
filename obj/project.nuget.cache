@@ -1,11 +1,11 @@
 {
   "version": 2,
-  "dgSpecHash": "Cqe8RZCdWo0=",
+  "dgSpecHash": "GgpEEvOl8x8=",
   "success": true,
-  "projectFilePath": "C:\\Users\\A250338JL.RVT\\Documents\\C#_game\\C#_game.csproj",
+  "projectFilePath": "A:\\Projects\\.NET-Game\\C#_game.csproj",
   "expectedPackageFiles": [
-    "C:\\Users\\A250338JL.RVT\\.nuget\\packages\\aether.physics2d\\2.2.0\\aether.physics2d.2.2.0.nupkg.sha512",
-    "C:\\Users\\A250338JL.RVT\\.nuget\\packages\\raylib-cs\\8.1.0\\raylib-cs.8.1.0.nupkg.sha512"
+    "C:\\Users\\lovce\\.nuget\\packages\\aether.physics2d\\2.2.0\\aether.physics2d.2.2.0.nupkg.sha512",
+    "C:\\Users\\lovce\\.nuget\\packages\\raylib-cs\\8.1.0\\raylib-cs.8.1.0.nupkg.sha512"
   ],
   "logs": []
 }

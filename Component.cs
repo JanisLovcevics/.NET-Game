@@ -1,6 +1,6 @@
 class Component
 {
-    public GameObject Owner {get; internal set;} = null;
+    public GameObject Owner {get; internal set;} = null!;
 
     public bool IsEnabled {get; set;} = true;
 

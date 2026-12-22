@@ -1,4 +1,4 @@
-class Player : GameObject
+class Player : Component
 {
     
 }
