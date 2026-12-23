@@ -24,6 +24,8 @@ class GameObject
     private readonly List<Component> _components = new ();
     private readonly List<Component> _pendingStart = new ();
 
+    public IReadOnlyList<Component> Components => _components;
+
     public GameObject(Scene scene, string name = "GameObject")
     {
         Scene = scene;

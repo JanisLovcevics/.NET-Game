@@ -21,17 +21,20 @@ class Scene
         bool IsEnter
     );
 
+    private readonly List<(Component Component, int Sequence)> _renderBuffer = new();
+
     private readonly List<QueuedCollision> _collisionQueue = new();
 
     private float _physicsAccumulator;
 
     public World PhysicsWorld {get;}
-
+    public TextureCache Textures {get;}
     public IInput Input {get;}
 
-    public Scene(IInput input, float gravityY = 9.81f)
+    public Scene(IInput input, TextureCache textures, float gravityY = 9.81f)
     {
         Input = input;
+        Textures = textures;
         PhysicsWorld = new World(new PhysicsVector2(0f, gravityY));
     }
 
@@ -74,7 +77,8 @@ class Scene
         Vector2 end,
         out RaycastHit2D hit,
         RigidBody2D? ignoreBody = null,
-        bool ignoreTriggers = true
+        bool ignoreTriggers = true,
+        CollisionLayer layerMask = CollisionLayer.All
     )
     {
         if (Vector2.DistanceSquared(start, end) < 1e-8f)
@@ -98,6 +102,8 @@ class Scene
                 return -1f;
             
             if (rb == ignoreBody || rb.Owner.IsDestroyed || !rb.Owner.IsActiveHierarchy)
+                return -1f;
+            if ((rb.Layer & layerMask) == 0)
                 return -1f;
             
             if (fraction < closestFraction)
@@ -127,8 +133,36 @@ class Scene
 
     public void Render(IRenderer renderer)
     {
+        _renderBuffer.Clear();
+        int sequence = 0;
+
         for (int i = 0; i < _gameObjects.Count; i++)
-            _gameObjects[i].Render(renderer);
+        {
+            var gameObject = _gameObjects[i];
+            if (gameObject.IsDestroyed || !gameObject.IsActive) continue;
+
+            var components = gameObject.Components;
+            for (int j = 0; j < components.Count; j++)
+            {
+                var component = components[j];
+                if (component.IsEnabled)
+                    _renderBuffer.Add((component, sequence++));
+            }
+        }
+
+        _renderBuffer.Sort((a, b) =>
+        {
+            int layerCmd = ((int)a.Component.RenderLayer).CompareTo((int)b.Component.RenderLayer);
+            if (layerCmd != 0) return layerCmd;
+
+            int orderCmd = a.Component.OrderInLayer.CompareTo(b.Component.OrderInLayer);
+            if (orderCmd != 0) return orderCmd;
+
+            return a.Sequence.CompareTo(b.Sequence);
+        });
+
+        for (int i = 0; i < _renderBuffer.Count; i++)
+            _renderBuffer[i].Component.Render(renderer);
     }
 
     internal void EnqueueCollision(RigidBody2D receiver, Collision2D data, bool isTrigger, bool isEnter)

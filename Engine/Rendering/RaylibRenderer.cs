@@ -52,4 +52,38 @@ class RaylibRenderer : IRenderer
             DrawRectanglePro(rect, new Vector2(radiusPx, halfShaft), rotationRad * RadToDeg, color);
         }
     }
+
+    public void DrawLine(Vector2 startMeters, Vector2 endMeters, Color color)
+    {
+        DrawLineV(startMeters * PixelsPerMeter, endMeters * PixelsPerMeter, color);
+    }
+
+    public void DrawSprite(
+        Texture2D texture,
+        Rectangle sourcePx,
+        Vector2 centerMeters,
+        Vector2 sizeMeters,
+        float rotationRad,
+        Color tint,
+        bool flipX = false,
+        bool flipY = false)
+    {
+        if (texture.Id == 0 || sourcePx.Width == 0f || sourcePx.Height == 0f) return;
+
+        Rectangle src = sourcePx;
+        if (flipX) src.Width = -MathF.Abs(src.Width);
+        if (flipY) src.Height = -MathF.Abs(src.Height);
+
+        float w = sizeMeters.X * PixelsPerMeter;
+        float h = sizeMeters.Y * PixelsPerMeter;
+
+        var dest = new Rectangle(
+            centerMeters.X * PixelsPerMeter,
+            centerMeters.Y * PixelsPerMeter,
+            w,
+            h
+        );
+
+        DrawTexturePro(texture, src, dest, new Vector2(w * 0.5f, h * 0.5f), rotationRad * RadToDeg, tint);
+    }
 }

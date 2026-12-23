@@ -16,6 +16,9 @@ class RigidBody2D : Component
 
     private const float PolygonSkin = 0.01f;
 
+    public CollisionLayer Layer {get; set;} = CollisionLayer.Ground;
+    public CollisionLayer CollidesWith {get; set;} = CollisionLayer.All;
+
     public BodyType BodyType
     {
         get => Body?.BodyType ?? BodyType.Dynamic;
@@ -162,6 +165,8 @@ class RigidBody2D : Component
             fixture.Friction = Friction;
             fixture.Restitution = Restitution;
             fixture.IsSensor = IsSensor;
+            fixture.CollisionCategories = (Category)Layer;
+            fixture.CollidesWith = (Category)CollidesWith;
         }
     }
 

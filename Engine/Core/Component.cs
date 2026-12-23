@@ -9,6 +9,9 @@ class Component
 
     public bool IsEnabled {get; set;} = true;
 
+    public RenderLayer RenderLayer {get; set;} = RenderLayer.Entities;
+    public int OrderInLayer {get; set;} = 0;
+
     public virtual void OnAttach() {}
     public virtual void Start() {}
     public virtual void Update(float deltaTime) {}

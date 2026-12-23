@@ -2,13 +2,14 @@ using System.Numerics;
 using Engine.Core;
 using Engine.Input;
 using Engine.Physics;
+using Engine.Rendering;
 
 namespace Game.Components;
 
 class PlayerController : Component
 {
     public float MoveSpeed {get; set;} = 5f;
-    public float JumpSpeed {get; set;} = 6.5f;
+    public float JumpSpeed {get; set;} = 9f;
 
     public float HalfWidth { get; set; } = 0.4f;
     public float HalfHeight { get; set; } = 1.0f;
@@ -17,6 +18,7 @@ class PlayerController : Component
     public float MinGroundNormalY { get; set; } = 0.7f;
 
     private RigidBody2D? _rb;
+    private SpriteRenderer? _sprite;
     private float _groundCheckLockout;
 
     public bool IsGrounded {get; private set;}
@@ -24,11 +26,12 @@ class PlayerController : Component
     public override void Start()
     {
         _rb = Owner.GetComponent<RigidBody2D>();
+        _sprite = Owner.GetComponent<SpriteRenderer>();
     }
 
     public override void Update(float deltaTime)
     {
-        if (_rb == null || Owner.Scene == null) return;
+        if (_rb == null || _sprite == null || Owner.Scene == null) return;
 
         if (_groundCheckLockout > 0f)
             _groundCheckLockout -= deltaTime;
@@ -52,6 +55,9 @@ class PlayerController : Component
         }
 
         _rb.Velocity = velocity;
+
+        if (dir < 0f) _sprite.FlipX = true;
+        else if (dir > 0f) _sprite.FlipX = false;
     }
 
     private bool CheckGrounded()
@@ -76,7 +82,12 @@ class PlayerController : Component
 
     private bool CastGroundRay(Vector2 start, Vector2 end)
     {
-        return Owner.Scene!.Raycast(start, end, out var hit, ignoreBody: _rb)
+        return Owner.Scene!.Raycast(
+                start, 
+                end, 
+                out var hit, 
+                ignoreBody: _rb,
+                layerMask: CollisionLayer.Ground)
             && hit.Normal.Y <= -MinGroundNormalY;
     }
 }
