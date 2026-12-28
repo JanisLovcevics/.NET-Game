@@ -7,7 +7,10 @@ class TextureCache : IDisposable
 {
     private readonly Dictionary<string, Texture2D> _textures = new (StringComparer.OrdinalIgnoreCase);
 
-    public Texture2D Load(string path, TextureFilter filter = TextureFilter.Point)
+    public Texture2D Load(
+        string path, 
+        TextureFilter filter = TextureFilter.Point,
+        TextureWrap wrap = TextureWrap.Clamp)
     {
         string key = Path.IsPathRooted(path)
             ? Path.GetFullPath(path)
@@ -24,6 +27,8 @@ class TextureCache : IDisposable
             throw new InvalidOperationException($"Raylib could not load texture: {key}");
         
         SetTextureFilter(texture, filter);
+        SetTextureWrap(texture, wrap);
+
         _textures[key] = texture;
         return texture;
     }

@@ -34,13 +34,14 @@ static class Prefabs
             rb.SetBox(size.X, size.Y);
         });
 
-        gameObject.AddComponent(new BoxRenderer
+        gameObject.AddComponent(new SpriteRenderer
         {
-            Width = size.X,
-            Height = size.Y,
-            Color = color,
+            Texture = scene.Textures.Load("Assets/Sprites/floor.png", wrap: TextureWrap.Repeat),
+            PixelsPerUnit = 8f,
+            SizeMeters = size,
             RenderLayer = renderLayer,
-            OrderInLayer = orderInLayer
+            OrderInLayer = orderInLayer,
+            Tiled = true
         });
 
         return gameObject;
@@ -71,10 +72,19 @@ static class Prefabs
 
         player.AddComponent(new SpriteRenderer{
             Texture = scene.Textures.Load("Assets/Sprites/player.png"),
-            PixelsPerUnit = 100f,
+            PixelsPerUnit = 16f,
             RenderLayer = RenderLayer.Player,
-            OrderInLayer = 0
+            OrderInLayer = 0,
+            Offset = new(0, -0.3f)
         });
+
+        var animator = new SpriteAnimator()
+            .Add("idle", AnimationClip.FromStrip(scene.Textures.Load("Assets/Sprites/player_idle.png"), frameCount: 2, loop: true, fps: 3f))
+            .Add("walk", AnimationClip.FromStrip(scene.Textures.Load("Assets/Sprites/player_walk2.png"), frameCount: 5, loop: true, fps: 10f))
+            .Add("jump", AnimationClip.Single(scene.Textures.Load("Assets/Sprites/player_jump.png")))
+            .Add("fall", AnimationClip.Single(scene.Textures.Load("Assets/Sprites/player_fall.png")));
+        
+        player.AddComponent(animator);
 
         player.AddComponent(new PlayerController
         {

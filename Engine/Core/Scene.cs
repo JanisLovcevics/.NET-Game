@@ -30,6 +30,7 @@ class Scene
     public World PhysicsWorld {get;}
     public TextureCache Textures {get;}
     public IInput Input {get;}
+    public bool ShowHitboxes {get; set;} = false;
 
     public Scene(IInput input, TextureCache textures, float gravityY = 9.81f)
     {
@@ -163,6 +164,9 @@ class Scene
 
         for (int i = 0; i < _renderBuffer.Count; i++)
             _renderBuffer[i].Component.Render(renderer);
+        
+        if (ShowHitboxes)
+            PhysicsDebugDraw.Draw(PhysicsWorld, renderer);
     }
 
     internal void EnqueueCollision(RigidBody2D receiver, Collision2D data, bool isTrigger, bool isEnter)

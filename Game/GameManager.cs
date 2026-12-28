@@ -20,12 +20,15 @@ class GameManager
         var scene = new Scene(input, textures, gravityY: 20f);
 
         var floor = Prefabs.CreateBox(scene, "Floor", new(9.5f, 8.5f), new(16f, 1f), Color.DarkBrown);
-        var player = Prefabs.CreatePlayer(scene, "Player", new(6.25f, 5f), new(0.8f, 1.6f), Color.Beige);
+        var player = Prefabs.CreatePlayer(scene, "Player", new(6.25f, 5f), new(0.6f, 1.4f), Color.Beige);
 
         while(!WindowShouldClose())
         {
             float deltaTime = GetFrameTime();
             scene.Update(deltaTime);
+
+            if (input.IsPressed(InputAction.ShowHitboxes))
+                scene.ShowHitboxes = !scene.ShowHitboxes;
 
             renderer.BeginFrame();
                 scene.Render(renderer);

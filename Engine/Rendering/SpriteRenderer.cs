@@ -16,20 +16,38 @@ class SpriteRenderer : Component
     public bool FlipX {get; set;}
     public bool FLipY {get; set;}
     public Vector2? SizeMeters {get; set;}
+    public bool Tiled {get; set;}
 
     public override void Render(IRenderer renderer)
     {
         var transform = Owner.Transform;
         if (transform == null || Texture.Id == 0 || PixelsPerUnit <= 0f) return;
 
-        Rectangle src = SourceRect ?? new Rectangle(0f, 0f, Texture.Width, Texture.Height);
+        Rectangle src;
+        Vector2 sizeMeters;
+        
+        if (Tiled && SizeMeters.HasValue)
+        {
+            sizeMeters = SizeMeters.Value * transform.Scale;
+            src = new Rectangle(
+                0f,
+                0f,
+                sizeMeters.X * PixelsPerUnit,
+                sizeMeters.Y * PixelsPerUnit
+            );
+        }
+        else
+        {
+            src = SourceRect ?? new Rectangle(0f, 0f, Texture.Width, Texture.Height);
 
-        var sizeMeters = SizeMeters.HasValue
-            ? SizeMeters.Value * transform.Scale
-            : new Vector2(
-            (MathF.Abs(src.Width) / PixelsPerUnit) * transform.Scale.X,
-            (MathF.Abs(src.Height) / PixelsPerUnit) * transform.Scale.Y
-        );
+            sizeMeters = SizeMeters.HasValue
+                ? SizeMeters.Value * transform.Scale
+                : new Vector2(
+                (MathF.Abs(src.Width) / PixelsPerUnit) * transform.Scale.X,
+                (MathF.Abs(src.Height) / PixelsPerUnit) * transform.Scale.Y
+            );
+        }
+        
 
         Vector2 offset = new Vector2(FlipX ? -Offset.X : Offset.X, FLipY ? -Offset.Y : Offset.Y);
         Vector2 worldPos = transform.Position + offset;

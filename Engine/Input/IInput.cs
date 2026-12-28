@@ -4,7 +4,8 @@ enum InputAction
 {
     MoveLeft,
     MoveRight,
-    Jump
+    Jump,
+    ShowHitboxes
 }
 
 interface IInput

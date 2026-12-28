@@ -16,17 +16,19 @@ class PlayerController : Component
     public float EdgeInset { get; set; } = 0.04f;
     public float GroundCheckDistance { get; set; } = 0.08f;
     public float MinGroundNormalY { get; set; } = 0.7f;
+    public bool IsGrounded {get; private set;}
 
     private RigidBody2D? _rb;
-    private SpriteRenderer? _sprite;
     private float _groundCheckLockout;
+    private SpriteRenderer? _sprite;
+    private SpriteAnimator? _animator;
 
-    public bool IsGrounded {get; private set;}
 
     public override void Start()
     {
         _rb = Owner.GetComponent<RigidBody2D>();
         _sprite = Owner.GetComponent<SpriteRenderer>();
+        _animator = Owner.GetComponent<SpriteAnimator>();
     }
 
     public override void Update(float deltaTime)
@@ -56,8 +58,7 @@ class PlayerController : Component
 
         _rb.Velocity = velocity;
 
-        if (dir < 0f) _sprite.FlipX = true;
-        else if (dir > 0f) _sprite.FlipX = false;
+        UpdateAnimation(dir, velocity);
     }
 
     private bool CheckGrounded()
@@ -89,5 +90,29 @@ class PlayerController : Component
                 ignoreBody: _rb,
                 layerMask: CollisionLayer.Ground)
             && hit.Normal.Y <= -MinGroundNormalY;
+    }
+
+    private void UpdateAnimation(float dir, Vector2 velocity)
+    {
+        if (_sprite != null)
+        {
+            if (dir < 0f) _sprite.FlipX = true;
+            else if (dir > 0f) _sprite.FlipX = false;
+        }
+
+        if (_animator == null) return;
+
+        if (!IsGrounded)
+        {
+            _animator.Play(velocity.Y < 0f ? "jump" : "fall");
+        }
+        else if (MathF.Abs(dir) >= 0.01f)
+        {
+            _animator.Play("walk");
+        }
+        else
+        {
+            _animator.Play("idle");
+        }
     }
 }

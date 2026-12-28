@@ -10,6 +10,7 @@ class RaylibInput : IInput
         InputAction.MoveLeft => IsKeyDown(KeyboardKey.A),
         InputAction.MoveRight => IsKeyDown(KeyboardKey.D),
         InputAction.Jump => IsKeyDown(KeyboardKey.Space),
+        InputAction.ShowHitboxes => IsKeyDown(KeyboardKey.F1),
         _ => false
     };
 
@@ -18,6 +19,7 @@ class RaylibInput : IInput
         InputAction.MoveLeft => IsKeyPressed(KeyboardKey.A),
         InputAction.MoveRight => IsKeyPressed(KeyboardKey.D),
         InputAction.Jump => IsKeyPressed(KeyboardKey.Space),
+        InputAction.ShowHitboxes => IsKeyPressed(KeyboardKey.F1),
         _ => false
     };
 }

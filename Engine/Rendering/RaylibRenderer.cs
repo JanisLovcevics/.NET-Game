@@ -34,6 +34,11 @@ class RaylibRenderer : IRenderer
         DrawCircleV(centerMeters * PixelsPerMeter, radiusMeters * PixelsPerMeter, color);
     }
 
+    public void DrawCircleLines(Vector2 centerMeters, float radiusMeters, Color color)
+    {
+        DrawCircleLinesV(centerMeters * PixelsPerMeter, radiusMeters * PixelsPerMeter, color);
+    }
+
     public void DrawCapsule(Vector2 centerMeters, float radiusMeters, float totalHeightMeters, float rotationRad, Color color)
     {
         Vector2 centerPx = centerMeters * PixelsPerMeter;
