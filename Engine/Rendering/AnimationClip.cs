@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Runtime.Versioning;
 using Raylib_cs;
 
@@ -9,6 +10,9 @@ class AnimationClip
     public Rectangle[] Frames {get;}
     public float Fps {get;}
     public bool Loop {get;}
+
+    public Vector2 ClipOffset {get; private set;} = Vector2.Zero;
+    private Vector2[]? _frameOffsets;
 
     public AnimationClip(Texture2D texture, Rectangle[] frames, float fps = 10f, bool loop = true)
     {
@@ -61,5 +65,36 @@ class AnimationClip
             fps,
             loop
         );
+    }
+
+    public AnimationClip WithOffset(Vector2 offset)
+    {
+        ClipOffset = offset;
+        return this;
+    }
+
+    public AnimationClip WithFrameOffset(int frameIndex, Vector2 offset)
+    {
+        if (frameIndex < 0 || frameIndex >= Frames.Length)
+            throw new ArgumentOutOfRangeException(nameof(frameIndex));
+        
+        _frameOffsets ??= new Vector2[Frames.Length];
+        _frameOffsets[frameIndex] = offset;
+        return this;
+    }
+
+    public AnimationClip WithFrameOffsets(params Vector2[] offsets)
+    {
+        _frameOffsets = offsets;
+        return this;
+    }
+
+    public Vector2 GetOffset(int frameIndex)
+    {
+        Vector2 perFrame = (_frameOffsets != null && frameIndex < _frameOffsets.Length)
+            ? _frameOffsets[frameIndex]
+            : Vector2.Zero;
+        
+        return ClipOffset + perFrame;
     }
 }

@@ -19,16 +19,16 @@ class GameManager
         IInput input = new RaylibInput();
         var scene = new Scene(input, textures, gravityY: 20f);
 
-        var floor = Prefabs.CreateBox(scene, "Floor", new(9.5f, 8.5f), new(16f, 1f), Color.DarkBrown);
-        var player = Prefabs.CreatePlayer(scene, "Player", new(6.25f, 5f), new(0.6f, 1.4f), Color.Beige);
+        var floor = Prefabs.CreateBox(scene, "Floor", new(9.5f, 8.5f), new(16f, 1f));
+        var player = Prefabs.CreatePlayer(scene, "Player", new(6.25f, 5f), new(0.6f, 1.4f));
+        var doll = Prefabs.CreateDoll(scene, "Doll", new(10f, 7f), 0.3f, 1.4f, Color.Beige);
 
         while(!WindowShouldClose())
         {
             float deltaTime = GetFrameTime();
             scene.Update(deltaTime);
 
-            if (input.IsPressed(InputAction.ShowHitboxes))
-                scene.ShowHitboxes = !scene.ShowHitboxes;
+            CheckDebugInput(input, scene);
 
             renderer.BeginFrame();
                 scene.Render(renderer);
@@ -38,5 +38,11 @@ class GameManager
         textures.Dispose();
 
         CloseWindow();
+    }
+
+    static void CheckDebugInput(IInput input, Scene scene)
+    {
+        if (input.IsPressed(InputAction.ShowHitboxes))
+                scene.ShowHitboxes = !scene.ShowHitboxes;
     }
 }

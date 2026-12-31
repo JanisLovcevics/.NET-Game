@@ -75,7 +75,7 @@ class PhysicsDebugDraw
 
     private static Color GetColor(Body body, Fixture fixture)
     {
-        if (fixture.IsSensor) return Color.Yellow;
+        if (fixture.IsSensor) return Color.Red;
 
         return body.BodyType switch
         {

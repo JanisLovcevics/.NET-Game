@@ -33,20 +33,12 @@ class RigidBody2D : Component
         }
     }
 
+    public bool IsDynamic => Body?.BodyType == BodyType.Dynamic;
+
     public bool FixedRotation
     {
         get => Body?.FixedRotation ?? false;
         set {if (Body != null) Body.FixedRotation = value;}
-    }
-
-    public float Mass
-    {
-        get => Body?.Mass ?? 0f;
-        set
-        {
-            if (Body == null || Body.BodyType != BodyType.Dynamic || value <= 0) return;
-            Body.Mass = value;
-        }
     }
 
     public float Density {get; set;} = 1f;
@@ -162,6 +154,7 @@ class RigidBody2D : Component
         if (Body == null) return;
         foreach (var fixture in Body.FixtureList)
         {
+            if (fixture.Tag is SensorHandle) continue;
             fixture.Friction = Friction;
             fixture.Restitution = Restitution;
             fixture.IsSensor = IsSensor;
@@ -173,6 +166,9 @@ class RigidBody2D : Component
     private bool HandleCollision(Fixture sender, Fixture other, Contact contact)
     {
         if (other.Body.Tag is not RigidBody2D otherRb || otherRb == this)
+            return true;
+        
+        if (sender.Tag is SensorHandle || other.Tag is SensorHandle)
             return true;
         
         bool isTrigger = sender.IsSensor || other.IsSensor;
@@ -204,6 +200,9 @@ class RigidBody2D : Component
         if (other.Body.Tag is not RigidBody2D otherRb || otherRb == this)
             return;
         
+        if (sender.Tag is SensorHandle || other.Tag is SensorHandle)
+            return;
+        
         bool isTrigger = sender.IsSensor || other.IsSensor;
         var map = isTrigger ? _triggerContacts : _solidContacts;
 
@@ -220,5 +219,68 @@ class RigidBody2D : Component
         {
             map[otherRb] = count - 1;
         }
+    }
+
+    public SensorHandle? AddSensorBox(
+        Vector2 localOffset,
+        Vector2 size,
+        CollisionLayer layer,
+        CollisionLayer collidesWith
+    )
+    {
+        if (Body == null) return null;
+
+        var fixture = Body.CreateRectangle(
+            size.X,
+            size.Y,
+            density: 0f,
+            offset: new PhysicsVector2(localOffset.X, localOffset.Y)
+        );
+
+        return ConfigureSensor(fixture, layer, collidesWith);
+    }
+
+    public SensorHandle? AddSensorPolygon(
+        IReadOnlyList<Vector2> localVertices,
+        CollisionLayer layer,
+        CollisionLayer collidesWith
+    )
+    {
+        if (Body == null || localVertices.Count < 3) return null;
+
+        var verts = new nkast.Aether.Physics2D.Common.Vertices(localVertices.Count);
+        for (int i = 0; i < localVertices.Count; i++)
+            verts.Add(new PhysicsVector2(localVertices[i].X, localVertices[i].Y));
+        
+        var fixture = Body.CreatePolygon(verts, density: 0f);
+        return ConfigureSensor(fixture, layer, collidesWith);
+    }
+
+    public void RemoveSensor(SensorHandle? handle)
+    {
+        if (Body == null || handle == null) return;
+        Body.Remove(handle.Fixture);
+    }
+
+    public SensorHandle ConfigureSensor(Fixture fixture, CollisionLayer layer, CollisionLayer collidesWith)
+    {
+        var handle = new SensorHandle(fixture);
+        fixture.IsSensor = true;
+        fixture.CollisionCategories = (Category)layer;
+        fixture.CollidesWith = (Category)collidesWith;
+        fixture.Tag = handle;
+
+        fixture.OnCollision += (_, other, _) =>
+        {
+            if (other.IsSensor) return true;
+            if (other.Body.Tag is not RigidBody2D otherRb) return true;
+            if (otherRb == this || otherRb.Owner.IsDestroyed || !otherRb.Owner.IsActiveHierarchy) return true;
+
+            handle.RecordHit(otherRb);
+            return true;
+        };
+
+        Body!.Awake = true;
+        return handle;
     }
 }

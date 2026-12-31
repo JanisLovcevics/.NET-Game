@@ -91,5 +91,6 @@ class SpriteAnimator : Component
         
         _sprite.Texture = _currentClip.Texture;
         _sprite.SourceRect = _currentClip.Frames[_frameIndex];
+        _sprite.FrameOffset = _currentClip.GetOffset(_frameIndex);
     }
 }

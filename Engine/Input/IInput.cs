@@ -5,6 +5,7 @@ enum InputAction
     MoveLeft,
     MoveRight,
     Jump,
+    Attack,
     ShowHitboxes
 }
 

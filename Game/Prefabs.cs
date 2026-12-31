@@ -15,7 +15,6 @@ static class Prefabs
         string name,
         Vector2 position,
         Vector2 size,
-        Color color,
         BodyType bodyType = BodyType.Static,
         float rotation = 0f,
         CollisionLayer layer = CollisionLayer.Ground,
@@ -52,7 +51,6 @@ static class Prefabs
         string name,
         Vector2 position,
         Vector2 size,
-        Color color,
         BodyType bodyType = BodyType.Dynamic,
         bool fixedRotation = true
     )
@@ -67,7 +65,6 @@ static class Prefabs
             rb.CollidesWith = CollisionLayer.Ground;
             rb.SetBox(size.X, size.Y);
             rb.FixedRotation = fixedRotation;
-            rb.Mass = 1f;
         });
 
         player.AddComponent(new SpriteRenderer{
@@ -82,7 +79,8 @@ static class Prefabs
             .Add("idle", AnimationClip.FromStrip(scene.Textures.Load("Assets/Sprites/player_idle.png"), frameCount: 2, loop: true, fps: 3f))
             .Add("walk", AnimationClip.FromStrip(scene.Textures.Load("Assets/Sprites/player_walk2.png"), frameCount: 5, loop: true, fps: 10f))
             .Add("jump", AnimationClip.Single(scene.Textures.Load("Assets/Sprites/player_jump.png")))
-            .Add("fall", AnimationClip.Single(scene.Textures.Load("Assets/Sprites/player_fall.png")));
+            .Add("fall", AnimationClip.Single(scene.Textures.Load("Assets/Sprites/player_fall.png")))
+            .Add("attack", AnimationClip.FromStrip(scene.Textures.Load("Assets/Sprites/player_attack.png"), frameCount: 6, loop: false, fps: 12f));
         
         player.AddComponent(animator);
 
@@ -94,6 +92,43 @@ static class Prefabs
             RenderLayer = RenderLayer.Debug
         });
 
+        player.AddComponent(new Health(100));
+
+        player.AddComponent<MeleeAttack>();
+
         return player;
+    }
+
+    public static GameObject CreateDoll(
+        Scene scene,
+        string name,
+        Vector2 position,
+        float radius,
+        float totalHeight,
+        Color color,
+        CollisionLayer layer = CollisionLayer.Enemy
+    )
+    {
+        var doll = scene.CreateGameObject(name, position);
+
+        doll.AddComponent<RigidBody2D>(_rb =>
+        {
+            _rb.BodyType = BodyType.Dynamic;
+            _rb.Layer = layer;
+            _rb.CollidesWith = CollisionLayer.Ground | CollisionLayer.Player | CollisionLayer.PlayerAttack;
+            _rb.SetCapsule(radius, totalHeight);
+            _rb.FixedRotation = true;
+        });
+
+        doll.AddComponent(new CapsuleRenderer
+        {
+            Radius = radius,
+            TotalHeight = totalHeight,
+            Color = color
+        });
+
+        doll.AddComponent(new Health(40));
+
+        return doll;
     }
 }

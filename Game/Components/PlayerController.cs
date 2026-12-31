@@ -22,6 +22,7 @@ class PlayerController : Component
     private float _groundCheckLockout;
     private SpriteRenderer? _sprite;
     private SpriteAnimator? _animator;
+    private MeleeAttack? _melee;
 
 
     public override void Start()
@@ -29,6 +30,7 @@ class PlayerController : Component
         _rb = Owner.GetComponent<RigidBody2D>();
         _sprite = Owner.GetComponent<SpriteRenderer>();
         _animator = Owner.GetComponent<SpriteAnimator>();
+        _melee = Owner.GetComponent<MeleeAttack>();
     }
 
     public override void Update(float deltaTime)
@@ -101,6 +103,9 @@ class PlayerController : Component
         }
 
         if (_animator == null) return;
+
+        if (_melee?.IsAttacking == true)
+            return;
 
         if (!IsGrounded)
         {

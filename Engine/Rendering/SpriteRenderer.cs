@@ -12,6 +12,7 @@ class SpriteRenderer : Component
     public Rectangle? SourceRect {get; set;}
     public float PixelsPerUnit {get; set;} = DefaultPixelsPerUnit;
     public Vector2 Offset {get; set;} = Vector2.Zero;
+    public Vector2 FrameOffset {get; set;} = Vector2.Zero;
     public Color Tint {get; set;} = Color.White;
     public bool FlipX {get; set;}
     public bool FLipY {get; set;}
@@ -48,8 +49,8 @@ class SpriteRenderer : Component
             );
         }
         
-
-        Vector2 offset = new Vector2(FlipX ? -Offset.X : Offset.X, FLipY ? -Offset.Y : Offset.Y);
+        Vector2 totalOffset = Offset + FrameOffset;
+        Vector2 offset = new Vector2(FlipX ? -totalOffset.X : totalOffset.X, FLipY ? -totalOffset.Y : totalOffset.Y);
         Vector2 worldPos = transform.Position + offset;
 
         renderer.DrawSprite(
